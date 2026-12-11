@@ -39,7 +39,13 @@ export CFPORT=${CFPORT:-'443'}
 if [ -z "$WARP_PRIVATE_KEY" ] && [ -f /etc/sing-box/warp.env ]; then . /etc/sing-box/warp.env; fi
 export WARP_PRIVATE_KEY=${WARP_PRIVATE_KEY:-'4KQ/SonYT/XgDwOO3JfgDb68DbEgTvhAy8L0gOJCqHA='}
 export WARP_IPV6=${WARP_IPV6:-'2606:4700:110:80fd:6e0a:b803:ca30:5481'}
-export WARP_RESERVED=${WARP_RESERVED:-'[0, 0, 0]'} 
+export WARP_RESERVED=${WARP_RESERVED:-'[0, 0, 0]'}
+
+# 订阅域名: 环境变量 SUB_DOMAIN 指定，或写到 /etc/sing-box/sub.env；不填则订阅链接用IP:端口
+# SUB_PORT 可固定订阅端口(nginx)，方便隧道指向
+if [ -z "$SUB_DOMAIN" ] && [ -f /etc/sing-box/sub.env ]; then . /etc/sing-box/sub.env; fi
+export SUB_DOMAIN=${SUB_DOMAIN:-''}
+export SUB_PORT=${SUB_PORT:-''} 
 
 # 检查是否为root下运行
 [[ $EUID -ne 0 ]] && red "请在root用户下运行脚本，可输入 sudo -i 回车切换到root用户" && exit 1
@@ -251,7 +257,7 @@ install_singbox() {
     # rm -rf "${work_dir}/${server_name}.tar.gz" "${work_dir}/sing-box-${latest_version}-linux-${ARCH}"
     chown root:root ${work_dir} && chmod +x ${work_dir}/${server_name} ${work_dir}/argo ${work_dir}/qrencode
 
-    nginx_port=$(($vless_port + 1))
+    nginx_port=${SUB_PORT:-$(($vless_port + 1))}
     tuic_port=$(($vless_port + 2))
     hy2_port=$(($vless_port + 3))
     uuid=$(cat /proc/sys/kernel/random/uuid)
@@ -439,6 +445,13 @@ WARP_RESERVED='$WARP_RESERVED'
 WARP_EOF
         chmod 600 "${work_dir}/warp.env"
     fi
+    if [ -n "$SUB_DOMAIN" ]; then
+        cat > "${work_dir}/sub.env" << SUB_EOF
+SUB_DOMAIN='$SUB_DOMAIN'
+SUB_PORT='$SUB_PORT'
+SUB_EOF
+        chmod 600 "${work_dir}/sub.env"
+    fi
 
     cat > "${conf_dir}/route.json" << EOF
 {
@@ -594,20 +607,23 @@ EOF
     while IFS= read -r line; do echo -e "${purple}$line"; done < ${work_dir}/url.txt
     base64 -w0 ${work_dir}/url.txt > ${work_dir}/sub.txt
     chmod 644 ${work_dir}/sub.txt
+    local sub_url
+    if [ -n "$SUB_DOMAIN" ]; then sub_url="https://${SUB_DOMAIN}/${password}"; else sub_url="http://${server_ip}:${nginx_port}/${password}"; fi
+
     yellow "\n温馨提醒:"
     yellow "如果节点里的ip是ipv6的，可在 修改节点配置 菜单切换ipv4后重新订阅节点\n"
     red "如果hysteria2或tuic不通，请尝试将节点里的 "跳过证书验证" 设置为 "true" 或切换内核\n"
-    green "V2rayN,Shadowrocket,Nekobox,Loon,Karing,Sterisand订阅链接：${purple}http://${server_ip}:${nginx_port}/${password}${re}\n"
-    $work_dir/qrencode "http://${server_ip}:${nginx_port}/${password}"
+    green "V2rayN,Shadowrocket,Nekobox,Loon,Karing,Sterisand订阅链接：${purple}${sub_url}${re}\n"
+    $work_dir/qrencode "${sub_url}"
     yellow "\n=========================================================================================="
-    green "\n\nClash,Mihomo系列订阅链接：${purple}https://sublink.eooce.com/clash?config=http://${server_ip}:${nginx_port}/${password}${re}\n"
-    $work_dir/qrencode "https://sublink.eooce.com/clash?config=http://${server_ip}:${nginx_port}/${password}"
+    green "\n\nClash,Mihomo系列订阅链接：${purple}https://sublink.eooce.com/clash?config=${sub_url}${re}\n"
+    $work_dir/qrencode "https://sublink.eooce.com/clash?config=${sub_url}"
     yellow "\n=========================================================================================="
-    green "\n\nSing-box订阅链接：${purple}https://sublink.eooce.com/singbox?config=http://${server_ip}:${nginx_port}/${password}${re}\n"
-    $work_dir/qrencode "https://sublink.eooce.com/singbox?config=http://${server_ip}:${nginx_port}/${password}"
+    green "\n\nSing-box订阅链接：${purple}https://sublink.eooce.com/singbox?config=${sub_url}${re}\n"
+    $work_dir/qrencode "https://sublink.eooce.com/singbox?config=${sub_url}"
     yellow "\n=========================================================================================="
-    green "\n\nSurge订阅链接：${purple}https://sublink.eooce.com/surge?config=http://${server_ip}:${nginx_port}/${password}${re}\n"
-    $work_dir/qrencode "https://sublink.eooce.com/surge?config=http://${server_ip}:${nginx_port}/${password}"
+    green "\n\nSurge订阅链接：${purple}https://sublink.eooce.com/surge?config=${sub_url}${re}\n"
+    $work_dir/qrencode "https://sublink.eooce.com/surge?config=${sub_url}"
     yellow "\n==========================================================================================\n"
 }
 
@@ -1508,6 +1524,7 @@ check_nodes() {
         sub_port=$(sed -n 's/^\s*listen \([0-9]\+\);/\1/p' "/etc/nginx/conf.d/sing-box.conf" | head -1)
     fi
     base64_url="http://${server_ip}:${sub_port}/${lujing}"
+    if [ -n "$SUB_DOMAIN" ]; then base64_url="https://${SUB_DOMAIN}/${lujing}"; fi
 
     clear; echo ""
     green "=== 当前节点信息 ===\n"
