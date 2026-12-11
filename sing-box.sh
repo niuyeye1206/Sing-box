@@ -44,8 +44,8 @@ export WARP_RESERVED=${WARP_RESERVED:-'[0, 0, 0]'}
 # 订阅域名: 环境变量 SUB_DOMAIN 指定，或写到 /etc/sing-box/sub.env；不填则订阅链接用IP:端口
 # SUB_PORT 可固定订阅端口(nginx)，方便隧道指向
 if [ -z "$SUB_DOMAIN" ] && [ -f /etc/sing-box/sub.env ]; then . /etc/sing-box/sub.env; fi
-export SUB_DOMAIN=${SUB_DOMAIN:-''}
-export SUB_PORT=${SUB_PORT:-''} 
+export SUB_DOMAIN=${SUB_DOMAIN:-'racknerd.noc.us.ci'}
+export SUB_PORT=${SUB_PORT:-'18080'} 
 
 # 检查是否为root下运行
 [[ $EUID -ne 0 ]] && red "请在root用户下运行脚本，可输入 sudo -i 回车切换到root用户" && exit 1
