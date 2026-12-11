@@ -44,8 +44,8 @@ export WARP_RESERVED=${WARP_RESERVED:-'[0, 0, 0]'}
 # 订阅域名: 环境变量 SUB_DOMAIN 指定，或写到 /etc/sing-box/sub.env；不填则订阅链接用IP:端口
 # SUB_PORT 可固定订阅端口(nginx)，方便隧道指向
 if [ -z "$SUB_DOMAIN" ] && [ -f /etc/sing-box/sub.env ]; then . /etc/sing-box/sub.env; fi
-export SUB_DOMAIN=${SUB_DOMAIN:-'racknerd.noc.us.ci'}
-export SUB_PORT=${SUB_PORT:-'18080'} 
+export SUB_DOMAIN=${SUB_DOMAIN:-''}
+export SUB_PORT=${SUB_PORT:-''} 
 
 # 检查是否为root下运行
 [[ $EUID -ne 0 ]] && red "请在root用户下运行脚本，可输入 sudo -i 回车切换到root用户" && exit 1
@@ -616,14 +616,14 @@ EOF
     green "V2rayN,Shadowrocket,Nekobox,Loon,Karing,Sterisand订阅链接：${purple}${sub_url}${re}\n"
     $work_dir/qrencode "${sub_url}"
     yellow "\n=========================================================================================="
-    green "\n\nClash,Mihomo系列订阅链接：${purple}https://sublink.eooce.com/clash?config=${sub_url}${re}\n"
-    $work_dir/qrencode "https://sublink.eooce.com/clash?config=${sub_url}"
+    green "\n\nClash,Mihomo系列订阅链接：${purple}https://sub.kooeo.com/clash?config=${sub_url}${re}\n"
+    $work_dir/qrencode "https://sub.kooeo.com/clash?config=${sub_url}"
     yellow "\n=========================================================================================="
-    green "\n\nSing-box订阅链接：${purple}https://sublink.eooce.com/singbox?config=${sub_url}${re}\n"
-    $work_dir/qrencode "https://sublink.eooce.com/singbox?config=${sub_url}"
+    green "\n\nSing-box订阅链接：${purple}https://sub.kooeo.com/singbox?config=${sub_url}${re}\n"
+    $work_dir/qrencode "https://sub.kooeo.com/singbox?config=${sub_url}"
     yellow "\n=========================================================================================="
-    green "\n\nSurge订阅链接：${purple}https://sublink.eooce.com/surge?config=${sub_url}${re}\n"
-    $work_dir/qrencode "https://sublink.eooce.com/surge?config=${sub_url}"
+    green "\n\nSurge订阅链接：${purple}https://sub.kooeo.com/surge?config=${sub_url}${re}\n"
+    $work_dir/qrencode "https://sub.kooeo.com/surge?config=${sub_url}"
     yellow "\n==========================================================================================\n"
 }
 
@@ -1541,16 +1541,16 @@ check_nodes() {
     [ -x "${work_dir}/qrencode" ] && "${work_dir}/qrencode" "${base64_url}"
     yellow "\n=========================================================================================="
 
-    green "\nClash/Mihomo 订阅链接:\n${purple}https://sublink.eooce.com/clash?config=${base64_url}${re}\n"
-    [ -x "${work_dir}/qrencode" ] && "${work_dir}/qrencode" "https://sublink.eooce.com/clash?config=${base64_url}"
+    green "\nClash/Mihomo 订阅链接:\n${purple}https://sub.kooeo.com/clash?config=${base64_url}${re}\n"
+    [ -x "${work_dir}/qrencode" ] && "${work_dir}/qrencode" "https://sub.kooeo.com/clash?config=${base64_url}"
     yellow "\n=========================================================================================="
 
-    green "\nSing-box 订阅链接:\n${purple}https://sublink.eooce.com/singbox?config=${base64_url}${re}\n"
-    [ -x "${work_dir}/qrencode" ] && "${work_dir}/qrencode" "https://sublink.eooce.com/singbox?config=${base64_url}"
+    green "\nSing-box 订阅链接:\n${purple}https://sub.kooeo.com/singbox?config=${base64_url}${re}\n"
+    [ -x "${work_dir}/qrencode" ] && "${work_dir}/qrencode" "https://sub.kooeo.com/singbox?config=${base64_url}"
     yellow "\n=========================================================================================="
 
-    green "\nSurge 订阅链接:\n${purple}https://sublink.eooce.com/surge?config=${base64_url}${re}\n"
-    [ -x "${work_dir}/qrencode" ] && "${work_dir}/qrencode" "https://sublink.eooce.com/surge?config=${base64_url}"
+    green "\nSurge 订阅链接:\n${purple}https://sub.kooeo.com/surge?config=${base64_url}${re}\n"
+    [ -x "${work_dir}/qrencode" ] && "${work_dir}/qrencode" "https://sub.kooeo.com/surge?config=${base64_url}"
     yellow "\n==========================================================================================\n"
 }
 
