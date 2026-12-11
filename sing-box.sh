@@ -37,9 +37,9 @@ export CFPORT=${CFPORT:-'443'}
 
 # WARP账号: 环境变量优先，其次 /etc/sing-box/warp.env，最后脚本自带共享账号
 if [ -z "$WARP_PRIVATE_KEY" ] && [ -f /etc/sing-box/warp.env ]; then . /etc/sing-box/warp.env; fi
-export WARP_PRIVATE_KEY=${WARP_PRIVATE_KEY:-'YFYOAdbw1bKTHlNNi+aEjBM3BO7unuFC5rOkMRAz9XY='}
-export WARP_IPV6=${WARP_IPV6:-'2606:4700:110:8dfe:d141:69bb:6b80:925'}
-export WARP_RESERVED=${WARP_RESERVED:-'[78, 135, 76]'} 
+export WARP_PRIVATE_KEY=${WARP_PRIVATE_KEY:-'4KQ/SonYT/XgDwOO3JfgDb68DbEgTvhAy8L0gOJCqHA='}
+export WARP_IPV6=${WARP_IPV6:-'2606:4700:110:80fd:6e0a:b803:ca30:5481'}
+export WARP_RESERVED=${WARP_RESERVED:-'[0, 0, 0]'} 
 
 # 检查是否为root下运行
 [[ $EUID -ne 0 ]] && red "请在root用户下运行脚本，可输入 sudo -i 回车切换到root用户" && exit 1
@@ -431,7 +431,7 @@ EOF
 }
 EOF
 
-    if [ "$WARP_PRIVATE_KEY" != 'YFYOAdbw1bKTHlNNi+aEjBM3BO7unuFC5rOkMRAz9XY=' ]; then
+    if [ "$WARP_PRIVATE_KEY" != '4KQ/SonYT/XgDwOO3JfgDb68DbEgTvhAy8L0gOJCqHA=' ]; then
         cat > "${work_dir}/warp.env" << WARP_EOF
 WARP_PRIVATE_KEY='$WARP_PRIVATE_KEY'
 WARP_IPV6='$WARP_IPV6'
