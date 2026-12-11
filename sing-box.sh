@@ -4,6 +4,10 @@
 # 老王sing-box四合一安装脚本
 # vless-version-reality|vmess-ws-tls(tunnel)|hysteria2|tuic5|[可额外添加Anytls，socks5，ss2022等协议] 
 # 最后更新时间: 2026.11.25[添加一键设置jetpac esim免流节点]
+
+# 修改版: WARP账号可通过环境变量 WARP_PRIVATE_KEY / WARP_IPV6 / WARP_RESERVED 指定自己的账号
+
+#         或写到 /etc/sing-box/warp.env；都不填则用脚本自带共享账号
 # =========================
 
 export LANG=en_US.UTF-8
@@ -29,7 +33,13 @@ client_dir="${work_dir}/url.txt"
 export vless_port=${PORT:-$(shuf -i 1000-65000 -n 1)}
 export CFIP=${CFIP:-'cdns.doon.eu.org'} 
 export ARGO_PORT=${ARGO_PORT:-'8001'} 
-export CFPORT=${CFPORT:-'443'} 
+export CFPORT=${CFPORT:-'443'}
+
+# WARP账号: 环境变量优先，其次 /etc/sing-box/warp.env，最后脚本自带共享账号
+if [ -z "$WARP_PRIVATE_KEY" ] && [ -f /etc/sing-box/warp.env ]; then . /etc/sing-box/warp.env; fi
+export WARP_PRIVATE_KEY=${WARP_PRIVATE_KEY:-'YFYOAdbw1bKTHlNNi+aEjBM3BO7unuFC5rOkMRAz9XY='}
+export WARP_IPV6=${WARP_IPV6:-'2606:4700:110:8dfe:d141:69bb:6b80:925'}
+export WARP_RESERVED=${WARP_RESERVED:-'[78, 135, 76]'} 
 
 # 检查是否为root下运行
 [[ $EUID -ne 0 ]] && red "请在root用户下运行脚本，可输入 sudo -i 回车切换到root用户" && exit 1
@@ -404,22 +414,31 @@ EOF
       "mtu": 1280,
       "address": [
         "172.16.0.2/32",
-        "2606:4700:110:8dfe:d141:69bb:6b80:925/128"
+        "${WARP_IPV6}/128"
       ],
-      "private_key": "YFYOAdbw1bKTHlNNi+aEjBM3BO7unuFC5rOkMRAz9XY=",
+      "private_key": "${WARP_PRIVATE_KEY}",
       "peers": [
         {
           "address": "engage.cloudflareclient.com",
           "port": 2408,
           "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
           "allowed_ips": ["0.0.0.0/0", "::/0"],
-          "reserved": [78, 135, 76]
+          "reserved": ${WARP_RESERVED}
         }
       ]
     }
   ]
 }
 EOF
+
+    if [ "$WARP_PRIVATE_KEY" != 'YFYOAdbw1bKTHlNNi+aEjBM3BO7unuFC5rOkMRAz9XY=' ]; then
+        cat > "${work_dir}/warp.env" << WARP_EOF
+WARP_PRIVATE_KEY='$WARP_PRIVATE_KEY'
+WARP_IPV6='$WARP_IPV6'
+WARP_RESERVED='$WARP_RESERVED'
+WARP_EOF
+        chmod 600 "${work_dir}/warp.env"
+    fi
 
     cat > "${conf_dir}/route.json" << EOF
 {
@@ -1877,16 +1896,16 @@ EOF
       "mtu": 1280,
       "address": [
         "172.16.0.2/32",
-        "2606:4700:110:8dfe:d141:69bb:6b80:925/128"
+        "${WARP_IPV6}/128"
       ],
-      "private_key": "YFYOAdbw1bKTHlNNi+aEjBM3BO7unuFC5rOkMRAz9XY=",
+      "private_key": "${WARP_PRIVATE_KEY}",
       "peers": [
         {
           "address": "engage.cloudflareclient.com",
           "port": 2408,
           "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
           "allowed_ips": ["0.0.0.0/0", "::/0"],
-          "reserved": [78, 135, 76]
+          "reserved": ${WARP_RESERVED}
         }
       ]
     }
